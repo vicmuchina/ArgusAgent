@@ -273,7 +273,7 @@ class _RunnerConstructionMixin:
                 # when it is the same executable as the shared default.
                 from ..agent_cli.runner_backend import resolve_runner_bin
 
-                if resolve_runner_bin(chosen, bin_env) == runner_bin:
+                if resolve_runner_bin(requested, bin_env) == runner_bin:
                     return self._backend
             chosen, role_bin = resolve_available_runner(
                 role_backend_name,
