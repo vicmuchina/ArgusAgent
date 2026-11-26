@@ -12,8 +12,9 @@
 # which is why this file restates the full {provider, model} pair.
 - id: agent-default-model
   config:
-    provider: !!js process.env.ARGUS_DSH_PROVIDER ?? "deepseek-official"
-    model: !!js process.env.ARGUS_DSH_MODEL ?? "deepseek-v4-flash"
+    provider: !!js process.env.ARGUS_DSH_PROVIDER ?? "opencode-go"
+    model: !!js process.env.ARGUS_DSH_MODEL ?? "deepseek-v4.1-flash"
+    reasoningEffort: !!js process.env.ARGUS_DSH_REASONING_EFFORT ?? "max"
 
 # Manager fast-path calls explicitly disable tools. Mirror that contract in
 # dsh's plugin profile rather than relying on the prompt to avoid them.

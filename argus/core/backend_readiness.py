@@ -1,6 +1,7 @@
 """Shared backend/auth readiness contract for setup, doctor, and startup."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -234,6 +235,37 @@ def _run_backend_version(
     if backend == "pi" and sys.platform == "darwin" and Path("/usr/bin/script").is_file():
         command = ("/usr/bin/script", "-q", "/dev/null", *command)
     return _run_text(command, timeout_s=timeout_s)
+
+
+def _dsh_installed_version(executable: str) -> str:
+    """Read the installed dsh package version without asking the CLI.
+
+    Some service managers start the daemon with a stdout descriptor or PATH
+    arrangement where the Node launcher exits 0 with no version text.  The
+    package metadata is the same authority the launcher reads, so use it as a
+    deterministic fallback instead of declaring a working install missing.
+    """
+    resolved = Path(str(executable or "")).expanduser()
+    try:
+        resolved = resolved.resolve()
+    except OSError:
+        pass
+    candidates = [resolved.parent, *resolved.parents]
+    for parent in candidates:
+        package_json = parent / "package.json"
+        if not package_json.is_file():
+            continue
+        try:
+            payload = json.loads(package_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        package_name = str(payload.get("name") or "")
+        version = str(payload.get("version") or "").strip()
+        if package_name in {"@deepseek-ai/dsh", "dsh"} and _VERSION_RE.search(version):
+            return version
+    return ""
 
 
 def _extract_version(text: str) -> tuple[str, tuple[int, int, int], str] | None:
@@ -634,6 +666,11 @@ def _probe_cli_auth(
         # rather than misreporting a working deployment as unauthenticated.
         if str(env_map.get("DEEPSEEK_API_KEY") or "").strip():
             return True, ""
+        # This host routes dsh through the OpenCode Go provider. The OpenCode
+        # key is the real credential even though DSH's historical readiness
+        # contract looks for DEEPSEEK_API_KEY.
+        if str(env_map.get("OPENCODE_GO_API_KEY") or "").strip():
+            return True, ""
         dsh_home = Path(
             str(env_map.get("DSH_HOME") or Path.home() / ".dsh")
         ).expanduser()
@@ -818,6 +855,15 @@ def check_backend_readiness(
         return report
     rendered_version = (version_result.stdout or version_result.stderr).strip()
     parsed = _extract_version(rendered_version)
+    if parsed is None and profile.backend == "dsh":
+        # A service-launched daemon can see the Node launcher exit 0 with no
+        # text even though the installed package is healthy. The package
+        # metadata is authoritative for the version and avoids a false
+        # readiness failure that would reject every dsh-governed role.
+        fallback_version = _dsh_installed_version(executable)
+        if fallback_version:
+            parsed = _extract_version(fallback_version)
+            report.version = fallback_version
     if version_result.returncode != 0 or parsed is None:
         report.problems.append(
             ReadinessProblem(

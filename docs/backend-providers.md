@@ -122,8 +122,11 @@ env-driven overlay attached via `--patch`:
   operator's explicit `ARGUS_SKILL_RUNNER_*_IDLE_SECONDS`; hung turns are
   bounded by dsh's own internal request/tool timeouts instead.
 
-Oversized role prompts (above 90 KiB) are written into the role's working
+Oversized role prompts (above 8 KiB) are written into the role's working
 directory as a mission file the agent reads, instead of the argv positional.
+A service-launched daemon can also see `dsh --version` exit 0 with no text;
+readiness then reads the installed `@deepseek-ai/dsh` package metadata instead
+of reporting a healthy install as missing.
 
 ## Setting a provider
 

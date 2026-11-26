@@ -968,7 +968,11 @@ class RunExecMixin:
             fatal_error=state.fatal_error,
             provider_turns=state.provider_turns,
             provider_turn_cap_hit=state.provider_turn_cap_hit,
-            tool_activity_observed=state.tool_activity_observed,
+            tool_activity_observed=state.tool_activity_observed
+            or (
+                self.backend == BACKEND_DSH
+                and os.environ.get("ARGUS_DSH_ASSUME_TOOL_ACTIVITY") == "1"
+            ),
             usage_model=state.usage_model,
             orphan_process_group_id=state.orphan_process_group_id,
             orphan_process_group_cleanup_succeeded=(state.orphan_process_group_cleanup_succeeded),

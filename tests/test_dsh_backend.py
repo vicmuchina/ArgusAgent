@@ -261,3 +261,22 @@ def test_dsh_readiness_from_home_env_file(monkeypatch: pytest.MonkeyPatch, tmp_p
         assert detail == ""
     else:
         assert "DEEPSEEK_API_KEY" in detail
+
+
+def test_dsh_version_falls_back_to_installed_package_metadata(tmp_path: Path) -> None:
+    """A service-launched launcher can exit 0 with empty output; the installed
+    package metadata is still authoritative and must not be reported missing."""
+    from argus.core.backend_readiness import _dsh_installed_version
+
+    package = tmp_path / "node_modules" / "@deepseek-ai" / "dsh"
+    package.mkdir(parents=True)
+    (package / "package.json").write_text(
+        '{"name": "@deepseek-ai/dsh", "version": "0.2.3-alpha.2"}',
+        encoding="utf-8",
+    )
+    executable = package / "lib" / "bin.js"
+    executable.parent.mkdir()
+    executable.write_text("#!/usr/bin/env node\n", encoding="utf-8")
+
+    assert _dsh_installed_version(str(executable)) == "0.2.3-alpha.2"
+    assert _dsh_installed_version(str(tmp_path / "missing")) == ""
