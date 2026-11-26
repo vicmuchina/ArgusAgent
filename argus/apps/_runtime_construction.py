@@ -266,6 +266,15 @@ class _RunnerConstructionMixin:
             same_type = normalize_runner_backend(backend_name) == requested
             if same_type and not bin_env:
                 return self._backend
+            if same_type and bin_env:
+                # The role setting is a resolved default for most backends,
+                # not an explicit per-role choice. Compare the actual binary;
+                # otherwise every role builds its own AgentCliBackend even
+                # when it is the same executable as the shared default.
+                from ..agent_cli.runner_backend import resolve_runner_bin
+
+                if resolve_runner_bin(chosen, bin_env) == runner_bin:
+                    return self._backend
             chosen, role_bin = resolve_available_runner(
                 role_backend_name,
                 bin_env or None,
