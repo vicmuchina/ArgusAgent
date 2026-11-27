@@ -114,6 +114,8 @@ def test_build_quick_reply_prompt_names_the_worker_and_guards_identity() -> None
     assert "I am Argus Manager." in out
     assert "Argus's durable runner" in out
     assert "do not claim inspection" in out
+    assert "Kapso" in out
+    assert "argus-kapso-controller" in out
     assert out.endswith("Message:\n你好")
 
 
