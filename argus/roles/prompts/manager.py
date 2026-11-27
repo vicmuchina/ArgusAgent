@@ -70,7 +70,8 @@ _USER_FACING_STYLE = (
 _KAPSO_ROUTING = (
     "Kapso is Argus's experiment/optimization engine for a bounded sub-problem "
     "with a measurable metric, a frozen independent evaluator, and many candidate "
-    "variants. Consider it for that narrow case; keep ambiguous discovery, "
+    "variants. When that test is met, direct the work into a bounded Kapso "
+    "campaign; otherwise keep it in Argus. Keep ambiguous discovery, "
     "architecture, integration, and final verification in Argus. The "
     "`argus-kapso-controller` skill owns the route and the DSH `kapso` skill owns "
     "Kapso's features and lifecycle.\n\n"
