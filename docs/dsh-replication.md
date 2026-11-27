@@ -223,9 +223,12 @@ Reproduction order for the complete stack:
 
 1. **DSH + skills**: clone and install
    [`vicmuchina/opencode-config-backup`](https://github.com/vicmuchina/opencode-config-backup)
-   under `dsh/`; follow `dsh/skills/REPLICATION.md`. Install the Kapso CLI with
-   `pip install leeroo-kapso` (or the pinned `kapso` checkout), then run the
-   `kapso-setup` skill.
+   under `dsh/`; follow `dsh/skills/REPLICATION.md`. For the actual
+   Kapso-on-DSH adapter, config and pure upstream snapshot, use
+   [`vicmuchina/dsh-kapso`](https://github.com/vicmuchina/dsh-kapso); its
+   `upstream/kapso` submodule pins the unmodified fork. Install the Kapso CLI
+   with `pip install leeroo-kapso` (or the pinned `kapso` checkout), then run
+   the `kapso-setup` skill.
 2. **Argus**: clone
    [`vicmuchina/ArgusAgent`](https://github.com/vicmuchina/ArgusAgent) at the
    tested commit, create its venv, and follow §1–§5 above.
