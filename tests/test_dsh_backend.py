@@ -291,7 +291,7 @@ def test_dsh_env_prepends_launcher_runtime_directory(tmp_path: Path, monkeypatch
     (launcher_dir / "node").write_text("", encoding="utf-8")
     launcher = launcher_dir / "dsh"
     launcher.write_text("#!/usr/bin/env node\n", encoding="utf-8")
-    monkeypatch.setenv("PATH", f"/usr/bin{os.pathsep}/bin")
+    monkeypatch.setenv("PATH", f"/usr/bin{os.pathsep}{launcher_dir}{os.pathsep}/bin")
 
     env = _apply_dsh_env(dict(os.environ), RunnerOptions(), str(launcher))
 

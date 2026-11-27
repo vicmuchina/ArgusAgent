@@ -215,6 +215,9 @@ def test_ask_reports_backend_failure_when_runner_is_missing(
     empty_bin.mkdir()
 
     monkeypatch.setenv("PATH", str(empty_bin))
+    # An absolute runner path is resolved before PATH lookup; point it at a
+    # path that does not exist so this test still exercises a missing binary.
+    monkeypatch.setenv("ARGUS_SKILL_RUNNER_BIN", str(empty_bin / "dsh"))
     monkeypatch.setenv("ARGUS_SKILL_RUNNER_BACKEND", "dsh")
     monkeypatch.setenv("ARGUS_SKILL_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("ARGUS_SKILL_AGENT_IO_LOG", raising=False)
