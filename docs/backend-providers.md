@@ -142,7 +142,7 @@ have no tools by contract, so the Manager's prompt, skill and routing
 surface are unchanged; only the unused MCP startup is removed. Calls that
 can use tools keep every MCP server.
 
-DSH cold starts get a 180-second Manager-supervision budget (other backends
+DSH cold starts get a 300-second Manager-supervision budget (other backends
 keep 30 seconds). Override it with
 `ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT`. Host-specific provider/model
 choices belong in the environment, not in this overlay. For the full

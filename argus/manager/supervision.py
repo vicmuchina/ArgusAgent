@@ -364,7 +364,7 @@ def supervise(
                 previous.get("control_revision"), previous.get("applied_control_revision"),
             }:
                 return previous
-            default_supervision_timeout = 180.0 if str(backend).lower() == "dsh" else 30.0
+            default_supervision_timeout = 300.0 if str(backend).lower() == "dsh" else 30.0
             try:
                 supervision_timeout = max(
                     30.0,

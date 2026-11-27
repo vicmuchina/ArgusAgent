@@ -158,7 +158,7 @@ Calls that can use tools — Planner, Engineer, Reviewer, and any Manager
 turn with tools enabled — keep every MCP gateway. Removing the two
 `disabled` rows is allowed, but on a cold headless boot the supervision
 window may then need a larger
-`ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT` (defaults: 180 s for DSH, 30 s
+`ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT` (defaults: 300 s for DSH, 30 s
 for other backends).
 
 ## 7. Updating Argus without losing the fix
