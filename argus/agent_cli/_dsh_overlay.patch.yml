@@ -77,3 +77,31 @@
 - id: approval
   config:
     policy: !!js process.env.ARGUS_DSH_APPROVAL ?? ((process.env.DSH_PERMISSION_MODE ?? "workspace-write") === "danger-full-access" && "never" || "ask")
+
+# Reviewer action tools over MCP.  Reviewer calls set
+# ARGUS_PLUGIN_REVIEW_MCP_COMMAND/ARGUS_PLUGIN_REVIEW_PYTHONPATH in their
+# per-call extension environment; ordinary DSH calls disable the row.
+- insert:
+    - id: argus-review-actions
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js process.env.ARGUS_PLUGIN_REVIEW_MCP_COMMAND === undefined
+      config:
+        serverName: argus_review_actions
+        transport: stdio
+        command: !!js process.env.ARGUS_PLUGIN_REVIEW_MCP_COMMAND ?? "/bin/false"
+        args:
+          - -m
+          - argus.reviewer.tools
+        env: !!js Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("ARGUS_PLUGIN_REVIEW_")).concat([["PYTHONPATH", process.env.ARGUS_PLUGIN_REVIEW_PYTHONPATH ?? ""]]))
+        cwd: !!js process.cwd()
+        startupTimeoutMs: 120000
+        toolCallTimeoutMs: 600000
+        failOnStartupError: false
+
+# Tool-free Argus calls (front-door classifiers and Manager supervision) do
+# not need the project MCP gateways. Mounting them only to run a no-tool turn
+# delays the turn and can hold the role open past its supervision deadline.
+- id: kapso-mcp
+  disabled: !!js process.env.ARGUS_DSH_DISABLE_TOOLS === "1"
+- id: mcp-lazy
+  disabled: !!js process.env.ARGUS_DSH_DISABLE_TOOLS === "1"

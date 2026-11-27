@@ -364,7 +364,14 @@ def supervise(
                 previous.get("control_revision"), previous.get("applied_control_revision"),
             }:
                 return previous
-            deadline = time.monotonic() + 30
+            try:
+                supervision_timeout = max(
+                    30.0,
+                    float(os.environ.get("ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT", "120") or 120),
+                )
+            except (TypeError, ValueError):
+                supervision_timeout = 120.0
+            deadline = time.monotonic() + supervision_timeout
 
             def cancellation_code() -> str | None:
                 if cancelled and cancelled():

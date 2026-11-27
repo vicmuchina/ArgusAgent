@@ -196,7 +196,7 @@ def review_action_tools(
     runner: Any, options: RunnerOptions, *, venue: str, venue_required: bool,
 ) -> Iterator[tuple[ReviewActions, RunnerOptions]]:
     backend = str(getattr(runner, "backend", "")).lower()
-    if backend not in {"pi", "copilot", "codex", "claude", "qoder", "memory", ""}:
+    if backend not in {"pi", "copilot", "codex", "claude", "qoder", "dsh", "memory", ""}:
         raise ValueError(f"Reviewer action tools are not supported by backend {backend!r}; no text-parser fallback is available.")
     approved_dirs = configured_read_dirs()
     read_dirs = list(options.add_dirs or [])
@@ -224,6 +224,26 @@ def review_action_tools(
                 "env.PYTHONPATH": environment["PYTHONPATH"],
             }.items():
                 extra.extend(["-c", f"mcp_servers.{SERVER}.{key}={json.dumps(value)}"])
+        elif backend == "dsh":
+            # dsh gets the same stdio MCP server through its headless profile
+            # overlay; the per-call extension environment carries the bridge
+            # coordinates and the Python runtime.
+            dsh_env = {
+                **bridge.environment,
+                "ARGUS_PLUGIN_REVIEW_MCP_COMMAND": sys.executable,
+                "ARGUS_PLUGIN_REVIEW_PYTHONPATH": environment["PYTHONPATH"],
+            }
+            names = [f"mcp__{SERVER}__{name}" for name in names]
+            extensions = []
+            options = replace(
+                options, extra_args=extra, trusted_extensions=extensions,
+                add_dirs=read_dirs,
+                trusted_tool_names=[*(options.trusted_tool_names or []), *names],
+                extension_env={**(options.extension_env or {}), **dsh_env},
+                force_safe_mode=True,
+            )
+            yield actions, options
+            return
         elif backend in {"copilot", "claude", "qoder"}:
             config = {"mcpServers": {SERVER: {
                 "command": sys.executable, "args": ["-m", "argus.reviewer.tools"],

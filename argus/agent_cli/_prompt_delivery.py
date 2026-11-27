@@ -403,8 +403,20 @@ def _apply_dsh_env(
         env["DSH_PERMISSION_MODE"] = "read-only"
     else:
         env["DSH_PERMISSION_MODE"] = "danger-full-access"
-    agent_dir = str(Path(agent_bin).expanduser().resolve().parent)
+    # Use the launcher directory, not the resolved package entry point:
+    # ``dsh`` resolves into ``.../@deepseek-ai/dsh/lib`` where no ``node``
+    # lives, so resolving first prepends a directory that cannot satisfy the
+    # ``#!/usr/bin/env node`` shebang and lets a stale /usr/bin/node win.
+    agent_path = Path(agent_bin).expanduser()
+    agent_dir = str(agent_path.parent)
+    if not (agent_path.parent / "node").is_file():
+        resolved_parent = agent_path.resolve().parent
+        if (resolved_parent / "node").is_file():
+            agent_dir = str(resolved_parent)
     existing = env.get("PATH", "")
-    if agent_dir and agent_dir not in existing.split(os.pathsep):
-        env["PATH"] = agent_dir + os.pathsep + existing
+    parts = [p for p in existing.split(os.pathsep) if p]
+    if agent_dir:
+        parts = [p for p in parts if p != agent_dir]
+        parts.insert(0, agent_dir)
+    env["PATH"] = os.pathsep.join(parts)
     return env

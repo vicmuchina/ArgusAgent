@@ -679,7 +679,11 @@ def _probe_cli_auth(
             if env_file.is_file():
                 for line in env_file.read_text(encoding="utf-8").splitlines():
                     name, sep, raw = line.strip().partition("=")
-                    if sep and name.strip() == "DEEPSEEK_API_KEY" and raw.strip():
+                    if (
+                        sep
+                        and name.strip() in {"DEEPSEEK_API_KEY", "OPENCODE_GO_API_KEY"}
+                        and raw.strip().strip("\"'")
+                    ):
                         return True, ""
         except OSError:
             pass
