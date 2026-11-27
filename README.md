@@ -134,7 +134,9 @@ prerequisite for the separate Harbor evaluation integration.
 | DeepSeek Harness | `dsh` | `npm install -g @deepseek-ai/dsh` | Configure `DEEPSEEK_API_KEY` or the dsh Models page |
 
 For a reproducible DSH install on another machine, including the Node/PATH
-requirement, Reviewer MCP support and upgrade procedure, see
+requirement, Reviewer MCP support, the bundled
+`argus-kapso-controller`/`argus-runtime-orchestration` skills, and the full
+Argus + Kapso + DSH reproduction order, see
 **[DSH replication](docs/dsh-replication.md)**.
 
 **Separate Copilot account for Argus:** run

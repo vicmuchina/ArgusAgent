@@ -197,3 +197,62 @@ do not copy old prompt text.
 | `argus doctor` says dsh authentication missing | Put `DEEPSEEK_API_KEY` or `OPENCODE_GO_API_KEY` in the process environment or `~/.dsh/.env` |
 
 This procedure was validated on Linux with the versions in the first table.
+
+## 9. Full Argus + Kapso + DSH stack
+
+Argus is the accountable driver. Kapso is an optional experiment engine for a
+**bounded sub-problem** with a measurable metric, a frozen independent
+evaluator, and many candidate variants. Ambiguous discovery, architecture,
+integration, final verification, and submission stay in Argus.
+
+The routing skill is shipped in this repository:
+
+- [`integrations/agent-skills/argus-kapso-controller`](../integrations/agent-skills/argus-kapso-controller/SKILL.md)
+  — when to route to Kapso, authority, evaluator requirements, handoff and
+  return contract.
+- [`integrations/agent-skills/argus-runtime-orchestration`](../integrations/agent-skills/argus-runtime-orchestration/SKILL.md)
+  — portable outer-operator procedure for a durable Argus mission.
+
+The Manager prompt contains one short Kapso routing paragraph. It names the
+skill and the boundary; it does not contain a second implementation of Kapso's
+manual. The authoritative Kapso manual remains the installed DSH `kapso` skill
+(plus `kapso-build`, `kapso-evaluation`, `kapso-campaign-discipline`, and
+`kapso-review` for their specific phases).
+
+Reproduction order for the complete stack:
+
+1. **DSH + skills**: clone and install
+   [`vicmuchina/opencode-config-backup`](https://github.com/vicmuchina/opencode-config-backup)
+   under `dsh/`; follow `dsh/skills/REPLICATION.md`. Install the Kapso CLI with
+   `pip install leeroo-kapso` (or the pinned `kapso` checkout), then run the
+   `kapso-setup` skill.
+2. **Argus**: clone
+   [`vicmuchina/ArgusAgent`](https://github.com/vicmuchina/ArgusAgent) at the
+   tested commit, create its venv, and follow §1–§5 above.
+3. **Deployment wrapper**: optionally use
+   [`vicmuchina/argus-dsh-deployment`](https://github.com/vicmuchina/argus-dsh-deployment)
+   for the systemd, nginx Basic-auth, Cloudflare Tunnel and host setup. Its
+   installer must point at the same Argus fork commit as this document.
+4. **Kapso configuration**: keep `kapso-config-dsh.yaml`, model keys and
+   campaign budget on the host; never commit credentials. Argus and DSH call
+   Kapso through its installed CLI/MCP surface, not through a second copy.
+
+The three repositories link to one another:
+
+```text
+opencode-config-backup/dsh
+  ├── DSH profiles, plugins and skills
+  ├── → argus-dsh-deployment (host unit, proxy, verification)
+  └── → ArgusAgent (durable roles, Kapso routing prompt)
+argus-dsh-deployment
+  ├── → ArgusAgent (cloned and installed)
+  ├── → opencode-config-backup (DSH prerequisite)
+  └── → Kapso setup (optional experiment engine)
+ArgusAgent
+  ├── → opencode-config-backup (DSH skills)
+  ├── → argus-dsh-deployment (optional host wrapper)
+  └── → Kapso (bounded optimization engine)
+```
+
+No prompt text is copied between repositories. The Manager prompt, routing
+skill, and deployment wrapper each have one job.

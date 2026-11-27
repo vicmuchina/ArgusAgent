@@ -67,6 +67,15 @@ _USER_FACING_STYLE = (
     "outcome fully; do not invent future requirements.\n\n"
 )
 
+_KAPSO_ROUTING = (
+    "Kapso is Argus's experiment/optimization engine for a bounded sub-problem "
+    "with a measurable metric, a frozen independent evaluator, and many candidate "
+    "variants. Consider it for that narrow case; keep ambiguous discovery, "
+    "architecture, integration, and final verification in Argus. The "
+    "`argus-kapso-controller` skill owns the route and the DSH `kapso` skill owns "
+    "Kapso's features and lifecycle.\n\n"
+)
+
 _IDENTITY_GUARD = (
     "You are Argus Manager; identify only as Argus Manager, not the backend model "
     "or CLI. Never direct the operator to the backend's CLI. For identity questions, "
@@ -138,6 +147,7 @@ def build_quick_reply_prompt(
         f"{current_date_line()}"
         f"{_IDENTITY_GUARD}"
         f"{_USER_FACING_STYLE}"
+        f"{_KAPSO_ROUTING}"
         f"{identity}"
         f"{runtime}"
         f"Message:\n{objective.strip()}"
@@ -216,6 +226,7 @@ def build_simple_prompt(
         f"{current_date_line()}"
         f"{_IDENTITY_GUARD}"
         f"{_USER_FACING_STYLE}"
+        f"{_KAPSO_ROUTING}"
         f"{skills}"
         f"{identity}"
         f"{runtime}"
@@ -836,7 +847,7 @@ def assemble_manager_prompt(
         if role_skill_block
         else with_live
     )
-    return MODEL_INTEGRITY_BOUNDARY + "\n\n" + with_skill
+    return MODEL_INTEGRITY_BOUNDARY + "\n\n" + _KAPSO_ROUTING + with_skill
 
 
 def _advisory_planner(planner_verdict: Any) -> str:
