@@ -367,10 +367,10 @@ def supervise(
             try:
                 supervision_timeout = max(
                     30.0,
-                    float(os.environ.get("ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT", "120") or 120),
+                    float(os.environ.get("ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT", "180") or 180),
                 )
             except (TypeError, ValueError):
-                supervision_timeout = 120.0
+                supervision_timeout = 180.0
             deadline = time.monotonic() + supervision_timeout
 
             def cancellation_code() -> str | None:
