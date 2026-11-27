@@ -12,9 +12,8 @@
 # which is why this file restates the full {provider, model} pair.
 - id: agent-default-model
   config:
-    provider: !!js process.env.ARGUS_DSH_PROVIDER ?? "opencode-go"
-    model: !!js process.env.ARGUS_DSH_MODEL ?? "deepseek-v4.1-flash"
-    reasoningEffort: !!js process.env.ARGUS_DSH_REASONING_EFFORT ?? "max"
+    provider: !!js process.env.ARGUS_DSH_PROVIDER ?? "deepseek-official"
+    model: !!js process.env.ARGUS_DSH_MODEL ?? "deepseek-v4-flash"
 
 # Manager fast-path calls explicitly disable tools. Mirror that contract in
 # dsh's plugin profile rather than relying on the prompt to avoid them.
@@ -98,9 +97,12 @@
         toolCallTimeoutMs: 600000
         failOnStartupError: false
 
+
 # Tool-free Argus calls (front-door classifiers and Manager supervision) do
-# not need the project MCP gateways. Mounting them only to run a no-tool turn
-# delays the turn and can hold the role open past its supervision deadline.
+# not consume MCP tools: their RunnerOptions set disable_tools=True. Mounting
+# the project MCP gateways for such a turn only delays the turn and, on a cold
+# DSH boot, can hold it past the supervision deadline. Calls that do use tools
+# (Planner/Engineer/Reviewer) keep every MCP server enabled.
 - id: kapso-mcp
   disabled: !!js process.env.ARGUS_DSH_DISABLE_TOOLS === "1"
 - id: mcp-lazy

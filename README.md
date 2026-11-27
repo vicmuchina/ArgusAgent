@@ -133,6 +133,10 @@ prerequisite for the separate Harbor evaluation integration.
 | Qoder CLI | `qoder` | `npm install -g @qoder-ai/qodercli` | `qodercli login` |
 | DeepSeek Harness | `dsh` | `npm install -g @deepseek-ai/dsh` | Configure `DEEPSEEK_API_KEY` or the dsh Models page |
 
+For a reproducible DSH install on another machine, including the Node/PATH
+requirement, Reviewer MCP support and upgrade procedure, see
+**[DSH replication](docs/dsh-replication.md)**.
+
 **Separate Copilot account for Argus:** run
 `argus --setup --backend copilot --copilot-home "$HOME/.copilot-argus" --copilot-login`.
 After setup succeeds and existing Argus processes are restarted, ordinary Argus

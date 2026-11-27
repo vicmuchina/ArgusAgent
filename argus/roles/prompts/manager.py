@@ -67,18 +67,6 @@ _USER_FACING_STYLE = (
     "outcome fully; do not invent future requirements.\n\n"
 )
 
-_ROUTING_REFLEX = (
-    "Routing reflex: Kapso is the experiment/optimization engine for a bounded "
-    "sub-problem with a frozen, trustworthy evaluator; it proposes variants, "
-    "scores branches, keeps the best, and learns. Consider a bounded Kapso "
-    "campaign for measurable optimization, but keep ambiguous discovery, "
-    "architecture, integration, and final admission in Argus. Load "
-    "`argus-kapso-controller` for routing and ownership, and the DSH `kapso` "
-    "Skill for Kapso's actual features and end-to-end lifecycle (plus "
-    "`kapso-build` and `kapso-evaluation` when creating a campaign); an "
-    "external verifier decides whether the result is real.\n\n"
-)
-
 _IDENTITY_GUARD = (
     "You are Argus Manager; identify only as Argus Manager, not the backend model "
     "or CLI. Never direct the operator to the backend's CLI. For identity questions, "
@@ -150,7 +138,6 @@ def build_quick_reply_prompt(
         f"{current_date_line()}"
         f"{_IDENTITY_GUARD}"
         f"{_USER_FACING_STYLE}"
-        f"{_ROUTING_REFLEX}"
         f"{identity}"
         f"{runtime}"
         f"Message:\n{objective.strip()}"
@@ -229,7 +216,6 @@ def build_simple_prompt(
         f"{current_date_line()}"
         f"{_IDENTITY_GUARD}"
         f"{_USER_FACING_STYLE}"
-        f"{_ROUTING_REFLEX}"
         f"{skills}"
         f"{identity}"
         f"{runtime}"
@@ -850,7 +836,7 @@ def assemble_manager_prompt(
         if role_skill_block
         else with_live
     )
-    return MODEL_INTEGRITY_BOUNDARY + "\n\n" + _ROUTING_REFLEX + with_skill
+    return MODEL_INTEGRITY_BOUNDARY + "\n\n" + with_skill
 
 
 def _advisory_planner(planner_verdict: Any) -> str:

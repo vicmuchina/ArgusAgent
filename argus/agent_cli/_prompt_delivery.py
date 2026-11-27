@@ -362,7 +362,7 @@ class PromptDeliveryMixin:
         return repaired if repaired is not None else env
 
 
-_DSH_ARGV_PROMPT_LIMIT_BYTES = 8_000
+_DSH_ARGV_PROMPT_LIMIT_BYTES = 90_000
 
 
 def _apply_dsh_env(

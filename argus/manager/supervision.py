@@ -364,13 +364,17 @@ def supervise(
                 previous.get("control_revision"), previous.get("applied_control_revision"),
             }:
                 return previous
+            default_supervision_timeout = 180.0 if str(backend).lower() == "dsh" else 30.0
             try:
                 supervision_timeout = max(
                     30.0,
-                    float(os.environ.get("ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT", "180") or 180),
+                    float(
+                        os.environ.get("ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT")
+                        or default_supervision_timeout
+                    ),
                 )
             except (TypeError, ValueError):
-                supervision_timeout = 180.0
+                supervision_timeout = default_supervision_timeout
             deadline = time.monotonic() + supervision_timeout
 
             def cancellation_code() -> str | None:

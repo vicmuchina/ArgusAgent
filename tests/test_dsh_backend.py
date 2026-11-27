@@ -280,3 +280,30 @@ def test_dsh_version_falls_back_to_installed_package_metadata(tmp_path: Path) ->
 
     assert _dsh_installed_version(str(executable)) == "0.2.3-alpha.2"
     assert _dsh_installed_version(str(tmp_path / "missing")) == ""
+
+
+def test_dsh_env_prepends_launcher_runtime_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """dsh's shebang must resolve the Node next to the launcher, not /usr/bin."""
+    from argus.agent_cli._prompt_delivery import _apply_dsh_env
+
+    launcher_dir = tmp_path / "node-v24" / "bin"
+    launcher_dir.mkdir(parents=True)
+    (launcher_dir / "node").write_text("", encoding="utf-8")
+    launcher = launcher_dir / "dsh"
+    launcher.write_text("#!/usr/bin/env node\n", encoding="utf-8")
+    monkeypatch.setenv("PATH", f"/usr/bin{os.pathsep}/bin")
+
+    env = _apply_dsh_env(dict(os.environ), RunnerOptions(), str(launcher))
+
+    assert env["PATH"].split(os.pathsep)[0] == str(launcher_dir)
+
+
+def test_dsh_readiness_accepts_opencode_key_from_home_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from argus.core.backend_readiness import _probe_cli_auth
+
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("OPENCODE_GO_API_KEY", raising=False)
+    monkeypatch.setenv("DSH_HOME", str(tmp_path))
+    (tmp_path / ".env").write_text("OPENCODE_GO_API_KEY=sk-opencode-go\n", encoding="utf-8")
+    ready, detail = _probe_cli_auth("dsh", "dsh", timeout_s=5.0)
+    assert ready is True, detail

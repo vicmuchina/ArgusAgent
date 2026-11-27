@@ -122,11 +122,32 @@ env-driven overlay attached via `--patch`:
   operator's explicit `ARGUS_SKILL_RUNNER_*_IDLE_SECONDS`; hung turns are
   bounded by dsh's own internal request/tool timeouts instead.
 
-Oversized role prompts (above 8 KiB) are written into the role's working
+Oversized role prompts (above 90 KiB) are written into the role's working
 directory as a mission file the agent reads, instead of the argv positional.
 A service-launched daemon can also see `dsh --version` exit 0 with no text;
 readiness then reads the installed `@deepseek-ai/dsh` package metadata instead
 of reporting a healthy install as missing.
+
+Argus puts the **launcher's** directory on `PATH`, not the resolved
+`.../dsh/lib` package entry point. This is what makes
+`#!/usr/bin/env node` pick the Node runtime that owns `dsh`; resolving the
+package entry point first lets a stale `/usr/bin/node` win and causes a
+silent exit 0 with no assistant text.
+
+Reviewer action tools travel over a stdio MCP bridge
+(`argus.reviewer.tools`) through `@deepseek-ai/dsh-mcp-client`, supplied by
+the DSH distribution. The bridge is disabled for non-Reviewer calls. Calls
+with `disable_tools=True` also disable the project MCP gateways: those turns
+have no tools by contract, so the Manager's prompt, skill and routing
+surface are unchanged; only the unused MCP startup is removed. Calls that
+can use tools keep every MCP server.
+
+DSH cold starts get a 180-second Manager-supervision budget (other backends
+keep 30 seconds). Override it with
+`ARGUS_SKILL_MANAGER_SUPERVISION_TIMEOUT`. Host-specific provider/model
+choices belong in the environment, not in this overlay. For the full
+second-machine procedure, see
+[DSH replication](dsh-replication.md).
 
 ## Setting a provider
 
