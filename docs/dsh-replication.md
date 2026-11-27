@@ -239,6 +239,13 @@ Reproduction order for the complete stack:
 4. **Kapso configuration**: keep `kapso-config-dsh.yaml`, model keys and
    campaign budget on the host; never commit credentials. Argus and DSH call
    Kapso through its installed CLI/MCP surface, not through a second copy.
+   The unmodified upstream is preserved in
+   [`dsh-kapso/upstream/kapso`](https://github.com/vicmuchina/dsh-kapso/tree/master/upstream/kapso)
+   as a pinned submodule (`e994b2f`); do not develop in it.
+
+GitHub does not allow a public fork to be converted to private. This stack
+therefore keeps the public fork network intact and publishes private mirrors
+named `mirror-*` for sensitive work. All non-fork repositories here are private.
 
 The three repositories link to one another:
 
